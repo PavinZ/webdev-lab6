@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Directory & UTHM Weather</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 750px; margin: 2rem auto; padding: 0 1rem; }
+        .weather-box { background: #f0f9ff; border: 1px solid #bae6fd; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #cbd5e1; padding: 0.65rem; text-align: left; }
+        th { background: #1e293b; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="weather-box">
+        <strong>Today's Temperature at UTHM (Parit Raja):</strong>
+        <span id="uthmTemp">Loading...</span>
+    </div>
+
+    <h2>Registered Students</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Programme</th>
+                <th>Email</th>
+                <th>Phone</th>
+            </tr>
+        </thead>
+        <tbody id="studentBody"></tbody>
+    </table>
+
+    <script>
+        // D3: Fetch students from local PHP REST API
+        async function loadStudents() {
+            const res = await fetch("students.php");
+            const students = await res.json();
+            const tbody = document.getElementById("studentBody");
+
+            students.forEach(s => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.programme}</td>
+                    <td>${s.email ?? "-"}</td>
+                    <td>${s.phone ?? "-"}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // D4: Fetch UTHM weather from Open-Meteo API
+        async function loadWeather() {
+            const url = "https://api.open-meteo.com/v1/forecast?latitude=1.86&longitude=103.09&current=temperature_2m";
+            const res = await fetch(url);
+            const data = await res.json();
+            document.getElementById("uthmTemp").textContent =
+                data.current.temperature_2m + " " + data.current_units.temperature_2m;
+        }
+
+        loadStudents();
+        loadWeather();
+    </script>
+</body>
+</html>

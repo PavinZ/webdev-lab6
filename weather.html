@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 6 Part A3 — Weather API</title>
+</head>
+<body>
+    <h1>Temperature in George Town, Penang</h1>
+    <p id="temp">Loading...</p>
+
+    <script>
+        const url = "https://api.open-meteo.com/v1/forecast"
+            + "?latitude=5.4141&longitude=100.3288&current=temperature_2m";
+
+        async function showTemperature() {
+            const res = await fetch(url);
+            if (!res.ok) {
+                document.querySelector("#temp").textContent = "Error: " + res.status;
+                return;
+            }
+            const data = await res.json();
+            document.querySelector("#temp").textContent =
+                data.current.temperature_2m + " °C";
+        }
+        showTemperature();
+    </script>
+</body>
+</html>
